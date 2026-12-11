@@ -28,9 +28,13 @@ The results section shows all three simulated lapse conditions, mean regret curv
 
 ## Reproduce
 
-Create a fresh virtual environment using Python 3.14 and install `requirements.txt`. For the first execution in a fresh output directory:
+Create and activate a virtual environment using Python 3.14 and install `requirements.txt`. To reproduce without overwriting the committed first outputs, use a separate clone and move its saved results aside:
 
 ```sh
+git clone https://github.com/Harsh23Kashyap/preference-lapse-lab.git preference-lapse-reproduction
+cd preference-lapse-reproduction
+mv results reference-results
+mkdir results
 python study/experiment.py --prepare
 python study/experiment.py --run
 python study/analyze.py
@@ -38,7 +42,7 @@ python study/validate.py
 python study/project_site.py
 ```
 
-The runner and analyzer refuse to overwrite first outputs. The committed `results/` already contains those outputs; use a separate checkout/output directory when reproducing rather than deleting evidence. The validator can check saved results without Gymnasium; it requires NumPy. CI validates saved scientific outputs and the exact website projection before publishing.
+The runner and analyzer refuse to overwrite first outputs. The moved `reference-results/` preserves the original evidence in the reproduction clone. The validator can check saved results without Gymnasium; it requires NumPy. CI validates saved scientific outputs and the exact website projection before publishing.
 
 ```sh
 python study/validate.py
