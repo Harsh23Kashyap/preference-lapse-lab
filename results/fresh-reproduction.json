@@ -1,0 +1,9 @@
+{
+  "state": "pass",
+  "scope": "fresh clone; committed first outputs moved to reference-results and never overwritten",
+  "trajectory_and_particle_inputs_equal_excluding_execution_commit": true,
+  "all288run_records_equal": true,
+  "all_condition_summaries_equal": true,
+  "fresh_validator": "pass",
+  "provenance_fields_differ": "fresh execution commit and dependent input/run hashes, as expected"
+}
