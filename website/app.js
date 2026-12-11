@@ -4,7 +4,7 @@ const armNames={mi_joint_lapse:'Joint reward + lapse',mi_softmax:'Softmax-only M
 const colors={mi_joint_lapse:'#28594b',mi_softmax:'#ac4a23',random_softmax:'#7a7d77'};
 const featureNames=['Minimum position','Maximum position','Mean speed'];
 let data,rate=.3,posterior,rates,baseProb,queryIndex=0,history=[],playing=false,frame=0,startTime=0;
-const fmt=n=>(n>=0?'+':'')+n.toFixed(3);
+const fmt=n=>{const digits=Math.abs(n)<.001?4:3;const value=Number(n.toFixed(digits));return (value>0?'+':'')+value.toFixed(digits);};
 const clip=p=>Math.min(1-1e-12,Math.max(1e-12,p));
 const entropy=p=>{p=clip(p);return -p*Math.log2(p)-(1-p)*Math.log2(1-p);};
 const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
