@@ -9,10 +9,18 @@ assert result['input_sha256']==hashlib.sha256(inputs_path.read_bytes()).hexdiges
 assert analysis['runs_sha256']==hashlib.sha256(runs_path.read_bytes()).hexdigest()
 physics_steps=0;max_physics_error=0
 for name in ('train','heldout'):
+    generator=np.random.default_rng(20261212 if name=='train' else 20261213)
     assert len(inputs[name])==128
     for trajectory in inputs[name]:
         states=trajectory['states'];actions=trajectory['actions'];assert len(states)==len(actions)+1<=301
         assert states[0]==[-.5,0.0]
+        strength=generator.uniform(.3,1);bias=generator.uniform(-.3,.3);held=0.0
+        for tick,action in enumerate(actions):
+            if trajectory['index']<16:
+                if tick%25==0:held=generator.uniform(-1,1)
+                expected_action=held
+            else:expected_action=np.clip(strength*np.sign(states[tick][1]+bias*.02)+generator.normal(0,.2),-1,1)
+            assert float(np.float32(expected_action))==action
         for state,action,next_state in zip(states,actions,states[1:]):
             x,v=state
             v=max(-.07,min(.07,v+max(-1,min(1,action))*.0015-.0025*math.cos(3*x)))
@@ -29,7 +37,8 @@ for name in ('train','heldout'):
  for r in inputs[name]:assert np.allclose((np.array(r['raw_features'])-mean)/std,r['features'],atol=1e-12,rtol=0)
 expected_pairs=sorted(itertools.combinations(range(128),2),key=lambda ij:hashlib.sha256(f'preference-lapse-v1:{ij[0]}:{ij[1]}'.encode()).hexdigest())[:128]
 assert [list(p) for p in expected_pairs]==inputs['query_pairs']
-particles=np.array(inputs['weight_particles']);assert particles.shape==(256,3) and np.allclose(np.linalg.norm(particles,axis=1),1)
+expected_particles=np.random.default_rng(20261214).normal(size=(256,3));expected_particles/=np.linalg.norm(expected_particles,axis=1,keepdims=True)
+particles=np.array(inputs['weight_particles']);assert np.array_equal(expected_particles,particles); assert particles.shape==(256,3) and np.allclose(np.linalg.norm(particles,axis=1),1)
 train=np.array([r['features'] for r in inputs['train']]);test=np.array([r['features'] for r in inputs['heldout']]);delta=np.array([train[a]-train[b] for a,b in expected_pairs])
 logistic=lambda z:np.clip(1/(1+np.exp(-np.clip(z,-700,700))),1e-12,1-1e-12)
 def h(prob):
@@ -83,9 +92,10 @@ for row in analysis['rows']:
  rng=random.Random(20261212);draws=sorted(sum(rng.choice(diff) for _ in diff)/32 for _ in range(10000))
  assert np.allclose([draws[249],draws[9749]],row['bootstrap_95'],atol=1e-12,rtol=0)
  for arm,summary in row['arms'].items():
-  curves=np.array([lookup[(seed,rate,arm)]['trace'] for seed in range(32)],dtype=object)
   expected=[sum(lookup[(seed,rate,arm)]['trace'][i]['regret'] for seed in range(32))/32 for i in range(21)]
   assert np.allclose(expected,summary['mean_regret_curve'],atol=1e-12,rtol=0)
   assert math.isclose(expected[-1],summary['mean_final_regret'],abs_tol=1e-12)
+  assert math.isclose(sum(lookup[(seed,rate,arm)]['trace'][-1]['estimated_lapse'] for seed in range(32))/32,summary['mean_estimated_lapse'],abs_tol=1e-12)
+  assert sum(lookup[(seed,rate,arm)]['repeated_queries'] for seed in range(32))==summary['repeated_queries']
 proof={'state':'pass','physics_steps':physics_steps,'max_one_step_scalar_physics_error':max_physics_error,'runs_reconstructed':len(lookup),'query_objectives_checked':query_checks,'posterior_rounds_checked':288*21,'analysis_sha256':hashlib.sha256((ROOT/'results/analysis.json').read_bytes()).hexdigest(),'inputs_sha256':hashlib.sha256(inputs_path.read_bytes()).hexdigest(),'runs_sha256':hashlib.sha256(runs_path.read_bytes()).hexdigest(),'limits':['Independent implementation of the registered simulation; not evidence about real humans.','Floating comparisons use1e-12 for objectives/posteriors and2e-7 for Gym float32 physics.']}
 (ROOT/'results/validation.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof,indent=2))
