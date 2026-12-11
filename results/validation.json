@@ -1,0 +1,15 @@
+{
+  "state": "pass",
+  "physics_steps": 42413,
+  "max_one_step_scalar_physics_error": 6.153401321817853e-08,
+  "runs_reconstructed": 288,
+  "query_objectives_checked": 3840,
+  "posterior_rounds_checked": 6048,
+  "analysis_sha256": "7b457b0cc62dd633fd919b44686112936ec6ee006e4cae234433cb8686d67154",
+  "inputs_sha256": "1332ac77c16184a7d1ab2f536710d5903d7864274d13f6a92d726cb00d44654f",
+  "runs_sha256": "1740e1b9b15cdf26353d94774efef7bc6409e0429488ae7eaa9f37876e49a1a3",
+  "limits": [
+    "Independent implementation of the registered simulation; not evidence about real humans.",
+    "Floating comparisons use1e-12 for objectives/posteriors and2e-7 for Gym float32 physics."
+  ]
+}

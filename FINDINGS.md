@@ -1,0 +1,11 @@
+# Simulated preference-lapse study
+
+The registered primary comparison at a 30% simulated lapse rate favors the joint weight/lapse learner descriptively: mean final normalized regret is 0.064447 versus 0.097397 for the softmax-only MI learner, a difference of −0.032949. The paired 95% seed-bootstrap interval is [−0.082426, +0.003831], which includes zero. Across 32 seeds there are 7 lower-regret outcomes, 3 higher-regret outcomes and 22 ties. This does not establish an improvement beyond the finite simulated setting.
+
+At zero lapses the joint learner is slightly worse: 0.022276 versus 0.018032, difference +0.004243, interval [−0.026722, +0.039960]. At 10% lapses: 0.002133 versus 0.002623, difference −0.000490, interval [−0.002762, +0.001252]. The random-query softmax control has final mean regrets 0.010193, 0.100375 and 0.113742 at the three rates. Active querying is not uniformly better in every condition.
+
+The experiment contains 256 actual CPU MountainCar rollouts, 128 fixed training query pairs, 288 simulated-user learning runs and 20 responses per run. Held-out trajectories never enter the query optimizer or posterior update. Rewards are linear in the three source-inspired trajectory features. The same independent response uniforms are paired by round across arms, even when they ask different queries. No real human was asked for feedback.
+
+Protocol 6f9287a and runner 49c7635 preceded trajectory generation. Analyzer and analytic objective checks 7763661 preceded simulated responses. First outputs were retained without tuning or rerun. An independent implementation reconstructed 42,413 simulator steps (maximum one-step scalar discrepancy 6.16e−8), all 288 Bayesian learning runs, 6,048 posterior rounds, 3,840 active-query objectives, held-out choices and bootstrap arithmetic.
+
+This is a new simulated-user extension inspired by APReL's modular user-model design, not a reproduction of its real-user example or MCMC implementation. The finite particle approximation, one environment, known temperature, chosen lapse grid and fixed trajectory generator limit interpretation. The joint model includes the tested lapse rates in its prior support. Its posterior is not shown to be calibrated for people. No robot, real-user, safety, cross-environment or general superiority claim.
