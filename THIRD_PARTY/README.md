@@ -1,0 +1,1 @@
+Gymnasium 1.2.3 is used as an installed simulation dependency; its MIT license is retained here. Source reference: https://github.com/Farama-Foundation/Gymnasium/tree/v1.2.3 . APReL paper and source attribution: https://github.com/Stanford-ILIAD/APReL/tree/13a1e7f7d93899682a414ce7812f4749dfcbf317 . No APReL implementation is vendored or claimed to run unchanged.
